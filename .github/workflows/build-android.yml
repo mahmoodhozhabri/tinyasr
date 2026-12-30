@@ -21,7 +21,7 @@ jobs:
       - name: Install Rust & Android targets
         uses: dtolnay/rust-toolchain@stable
         with:
-          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
+          targets: aarch64-linux-android,x86_64-linux-android
 
       - name: Install cargo-ndk
         run: cargo install cargo-ndk --locked
@@ -36,14 +36,13 @@ jobs:
         env:
           ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
         run: |
-          cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 build --release --features c-api
+          cargo ndk -t arm64-v8a -t x86_64 build --release --features c-api
 
       - name: Package archive
         run: |
-          mkdir -p dist/include dist/lib/arm64-v8a dist/lib/armeabi-v7a dist/lib/x86_64
+          mkdir -p dist/include dist/lib/arm64-v8a dist/lib/x86_64
           cp include/tinyasr.h include/tinylid.h dist/include/
           cp target/aarch64-linux-android/release/libtinyasr.a dist/lib/arm64-v8a/
-          cp target/armv7-linux-androideabi/release/libtinyasr.a dist/lib/armeabi-v7a/
           cp target/x86_64-linux-android/release/libtinyasr.a dist/lib/x86_64/
           tar -czf tinyasr-android-v0.1.0.tar.gz -C dist .
           sha256sum tinyasr-android-v0.1.0.tar.gz
